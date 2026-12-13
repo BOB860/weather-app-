@@ -3,7 +3,7 @@
 Приложение "Погода" показывает текущую погоду в точке, которую пользователь
 задал широтой и долготой, и отмечает эту точку на карте.
 
-Демо: https://BOB860.github.io/weather-app/
+Демо: https://bob860.github.io/weather-app-/
 
 Макет интерфейса: [ссылка на макет в Figma](https://www.figma.com/file/IS1D3zWif7Ode5LarG4E0v/Untitled?node-id=0%3A1).
 
