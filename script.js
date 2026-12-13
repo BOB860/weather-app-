@@ -1,6 +1,8 @@
 const WEATHER_API = 'https://api.open-meteo.com/v1/forecast';
 const GEO_API = 'https://nominatim.openstreetmap.org/reverse';
 
+const NUMBER_PATTERN = /^-?\d+(\.\d+)?$/;
+
 const WEATHER_CODES = {
     0: ['Ясно', '☀️'],
     1: ['Преимущественно ясно', '🌤️'],
@@ -11,9 +13,13 @@ const WEATHER_CODES = {
     51: ['Морось', '🌦️'],
     53: ['Морось', '🌦️'],
     55: ['Морось', '🌦️'],
+    56: ['Ледяная морось', '🌧️'],
+    57: ['Ледяная морось', '🌧️'],
     61: ['Дождь', '🌧️'],
     63: ['Дождь', '🌧️'],
     65: ['Сильный дождь', '🌧️'],
+    66: ['Ледяной дождь', '🌧️'],
+    67: ['Ледяной дождь', '🌧️'],
     71: ['Снег', '🌨️'],
     73: ['Снег', '🌨️'],
     75: ['Сильный снег', '❄️'],
@@ -28,15 +34,21 @@ const WEATHER_CODES = {
     99: ['Гроза с градом', '⛈️']
 };
 
+const MONTH_NAMES = [
+    'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+    'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+];
+
 function validateCoordinates(latitude, longitude) {
     if (latitude.trim() === '' || longitude.trim() === '') {
         return 'Заполните оба поля';
     }
+    if (!NUMBER_PATTERN.test(latitude.trim())
+        || !NUMBER_PATTERN.test(longitude.trim())) {
+        return 'Координаты должны быть числами, например 55.75';
+    }
     const lat = Number(latitude);
     const lon = Number(longitude);
-    if (Number.isNaN(lat) || Number.isNaN(lon)) {
-        return 'Координаты должны быть числами';
-    }
     if (lat < -90 || lat > 90) {
         return 'Широта должна быть от -90 до 90';
     }
@@ -66,15 +78,23 @@ function getWeatherIcon(weatherCode) {
     return info ? info[1] : '🌡️';
 }
 
+function formatLocalTime(timeString) {
+    const [date, time] = timeString.split('T');
+    const [, month, day] = date.split('-');
+    return `${Number(day)} ${MONTH_NAMES[Number(month) - 1]}, ${time}`;
+}
+
 function buildMapUrl(latitude, longitude) {
+    const lat = Number(latitude);
+    const lon = Number(longitude);
     const span = 0.02;
-    const west = longitude - span;
-    const south = latitude - span;
-    const east = longitude + span;
-    const north = latitude + span;
+    const west = lon - span;
+    const south = lat - span;
+    const east = lon + span;
+    const north = lat + span;
     const bbox = `${west},${south},${east},${north}`;
     return 'https://www.openstreetmap.org/export/embed.html'
-        + `?bbox=${bbox}&layer=mapnik&marker=${latitude},${longitude}`;
+        + `?bbox=${bbox}&layer=mapnik&marker=${lat},${lon}`;
 }
 
 async function fetchWeatherData(latitude, longitude) {
@@ -116,7 +136,7 @@ function createWidgetBody(weather, placeName) {
         createTextRow('widget__description', getWeatherDescription(weather.weather_code)),
         createTextRow('widget__place', placeName),
         createTextRow('widget__details', `Ветер: ${weather.wind_speed_10m} км/ч`),
-        createTextRow('widget__details', `Местное время: ${weather.time}`)
+        createTextRow('widget__details', `Местное время: ${formatLocalTime(weather.time)}`)
     );
     return body;
 }
@@ -175,4 +195,7 @@ async function handleShowWeather() {
     }
 }
 
-document.getElementById('show-weather').addEventListener('click', handleShowWeather);
+document.getElementById('weather-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    handleShowWeather();
+});
