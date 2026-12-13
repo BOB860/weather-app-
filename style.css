@@ -13,6 +13,7 @@ body {
     width: 617px;
     max-width: 100%;
     margin: 79px auto 0;
+    padding: 0 16px;
 }
 
 .form-group {
@@ -23,13 +24,15 @@ body {
 
 .field-label {
     width: 167px;
+    flex-shrink: 0;
     font-size: 40px;
     line-height: 48px;
     font-weight: 400;
 }
 
 .field-input {
-    width: 405px;
+    flex: 1 1 200px;
+    min-width: 0;
     height: 49px;
     border: 2px solid #000000;
     padding: 0 16px;
@@ -50,8 +53,7 @@ body {
 }
 
 .show-button {
-    width: 617px;
-    max-width: 100%;
+    width: 100%;
     height: 91px;
     background: #355FCA;
     border: none;
@@ -69,6 +71,27 @@ body {
 .show-button:disabled {
     opacity: 0.6;
     cursor: default;
+}
+
+@media (max-width: 560px) {
+    .form-group {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        margin-bottom: 24px;
+    }
+
+    .field-label {
+        width: auto;
+        font-size: 28px;
+        line-height: 36px;
+    }
+
+    .show-button {
+        font-size: 28px;
+        line-height: 36px;
+        height: 64px;
+    }
 }
 
 .widgets {
